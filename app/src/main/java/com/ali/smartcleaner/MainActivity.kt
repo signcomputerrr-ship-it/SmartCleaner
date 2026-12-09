@@ -1,20 +1,32 @@
 package com.ali.smartcleaner
-import android.Manifest; import android.app.AlertDialog; import android.content.Intent; import android.content.pm.PackageManager; import android.net.Uri; import android.os.Build; import android.os.Bundle; import android.os.Environment; import android.os.StatFs; import android.provider.Settings; import android.widget.Button; import android.widget.ProgressBar; import android.widget.TextView; import android.widget.Toast
+import android.Manifest; import android.app.AlertDialog; import android.content.Intent; import android.content.pm.PackageManager; import android.net.Uri; import android.os.Build; import android.os.Bundle; import android.os.Environment; import android.os.StatFs; import android.provider.Settings; import android.view.View; import android.widget.Button; import android.widget.FrameLayout; import android.widget.ProgressBar; import android.widget.TextView; import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity; import androidx.core.app.ActivityCompat; import androidx.core.content.ContextCompat; import androidx.work.ExistingPeriodicWorkPolicy; import androidx.work.PeriodicWorkRequestBuilder; import androidx.work.WorkManager
 import java.io.File; import java.util.Locale; import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
+    // Future Monetization Switches (Jab traffic aa jaye to inhein true kar dein)
+    private val SHOW_ADS = false
+    private val LOCK_PRO_FEATURES = false
+
     private lateinit var tvStatus: TextView; private lateinit var tvStoragePercent: TextView; private lateinit var tvStorageDetails: TextView; private lateinit var progressStorage: ProgressBar
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         tvStatus = findViewById(R.id.tvStatus); tvStoragePercent = findViewById(R.id.tvStoragePercent); tvStorageDetails = findViewById(R.id.tvStorageDetails); progressStorage = findViewById(R.id.progressStorage)
+        
+        val adContainer = findViewById<FrameLayout>(R.id.adContainer)
+        adContainer.visibility = if (SHOW_ADS) View.VISIBLE else View.GONE
+
         updateStorageInfo()
+        findViewById<Button>(R.id.btnPro).setOnClickListener { showProDialog() }
         findViewById<Button>(R.id.btnScanClean).setOnClickListener { if (hasStoragePermission()) runCleanTask() else requestStoragePermission() }
         findViewById<Button>(R.id.btnLargeFiles).setOnClickListener { if (hasStoragePermission()) scanLargeFilesTask() else requestStoragePermission() }
-        findViewById<Button>(R.id.btnDuplicateFiles).setOnClickListener { if (hasStoragePermission()) scanDuplicatesTask() else requestStoragePermission() }
+        findViewById<Button>(R.id.btnDuplicateFiles).setOnClickListener {
+            if (LOCK_PRO_FEATURES) showProDialog() else if (hasStoragePermission()) scanDuplicatesTask() else requestStoragePermission()
+        }
         findViewById<Button>(R.id.btnAutoClean).setOnClickListener {
+            if (LOCK_PRO_FEATURES) { showProDialog(); return@setOnClickListener }
             val req = PeriodicWorkRequestBuilder<CleanWorker>(24, TimeUnit.HOURS).build()
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("DailyAutoClean", ExistingPeriodicWorkPolicy.KEEP, req)
             Toast.makeText(this, "Daily Auto-Clean ON ho gaya hai!", Toast.LENGTH_LONG).show()
@@ -22,6 +34,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onResume() { super.onResume(); updateStorageInfo() }
+
+    private fun showProDialog() {
+        AlertDialog.Builder(this).setTitle("Smart Cleaner PRO ?")
+            .setMessage("Abhi launch offer ke tehat tamaam Pro features bilkul MUFT hain!\n\nPro Features:\n• Auto-Clean Scheduler\n• Smart Duplicate Photo & File Cleaner\n• 100% Ad-Free Experience")
+            .setPositiveButton("Shukriya!", null).show()
+    }
 
     private fun updateStorageInfo() {
         val stat = StatFs(Environment.getDataDirectory().path)
