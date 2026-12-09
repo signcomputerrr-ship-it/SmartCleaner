@@ -6,21 +6,43 @@ data class CleanResult(val filesDeleted: Int, val foldersDeleted: Int, val bytes
 object CleanerEngine {
     private val junkExtensions = listOf("tmp", "temp", "log", "bak", "chk", "old")
 
-    fun cleanDirectory(dir: File): CleanResult {
-        var filesDeleted = 0; var foldersDeleted = 0; var bytesFreed = 0L
-        val files = dir.listFiles() ?: return CleanResult(0, 0, 0)
+    fun findJunkFiles(dir: File, result: MutableList<File> = mutableListOf()): List<File> {
+        val files = dir.listFiles() ?: return result
         for (file in files) {
             if (file.name.startsWith(".")) continue
             if (file.isDirectory) {
-                val sub = cleanDirectory(file)
-                filesDeleted += sub.filesDeleted; foldersDeleted += sub.foldersDeleted; bytesFreed += sub.bytesFreed
-                if (file.listFiles()?.isEmpty() == true && file.delete()) foldersDeleted++
+                findJunkFiles(file, result)
             } else if (file.extension.lowercase() in junkExtensions || file.length() == 0L) {
-                val size = file.length()
-                if (file.delete()) { filesDeleted++; bytesFreed += size }
+                result.add(file)
             }
         }
-        return CleanResult(filesDeleted, foldersDeleted, bytesFreed)
+        return result.sortedByDescending { it.length() }
+    }
+
+    fun cleanEmptyFolders(dir: File): Int {
+        var foldersDeleted = 0
+        val files = dir.listFiles() ?: return 0
+        for (file in files) {
+            if (file.name.startsWith(".")) continue
+            if (file.isDirectory) {
+                foldersDeleted += cleanEmptyFolders(file)
+                if (file.listFiles()?.isEmpty() == true && file.delete()) {
+                    foldersDeleted++
+                }
+            }
+        }
+        return foldersDeleted
+    }
+
+    fun cleanDirectory(dir: File): CleanResult {
+        val junkFiles = findJunkFiles(dir)
+        var deleted = 0; var freed = 0L
+        for (f in junkFiles) {
+            val s = f.length()
+            if (f.delete()) { deleted++; freed += s }
+        }
+        val folders = cleanEmptyFolders(dir)
+        return CleanResult(deleted, folders, freed)
     }
 
     fun findLargeFiles(dir: File, minSizeBytes: Long = 50L * 1024 * 1024, result: MutableList<File> = mutableListOf()): List<File> {

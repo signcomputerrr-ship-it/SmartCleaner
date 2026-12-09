@@ -17,7 +17,7 @@ class MainActivity : AppCompatActivity() {
         updateStorageInfo()
 
         findViewById<Button>(R.id.btnPro).setOnClickListener { showProDialog() }
-        findViewById<Button>(R.id.btnScanClean).setOnClickListener { if (hasStoragePermission()) runCleanTask() else requestStoragePermission() }
+        findViewById<Button>(R.id.btnScanClean).setOnClickListener { if (hasStoragePermission()) scanJunkPreviewTask() else requestStoragePermission() }
         findViewById<Button>(R.id.btnSecurityScan).setOnClickListener { if (hasStoragePermission()) runSecurityScanTask() else requestStoragePermission() }
         findViewById<Button>(R.id.btnLargeFiles).setOnClickListener { if (hasStoragePermission()) scanLargeFilesTask() else requestStoragePermission() }
         findViewById<Button>(R.id.btnDuplicateFiles).setOnClickListener {
@@ -54,11 +54,21 @@ class MainActivity : AppCompatActivity() {
         else ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 101)
     }
 
-    private fun runCleanTask() {
-        tvStatus.text = "Scanning and cleaning junk files..."
+    private fun scanJunkPreviewTask() {
+        tvStatus.text = "Scanning junk files (Preview mode)..."
         Thread {
-            val res = CleanerEngine.cleanDirectory(Environment.getExternalStorageDirectory())
-            runOnUiThread { tvStatus.text = "Cleanup Complete!\nDeleted Files: ${res.filesDeleted} | Empty Folders: ${res.foldersDeleted}\nSpace Freed: ${res.bytesFreed / 1024} KB"; updateStorageInfo() }
+            val root = Environment.getExternalStorageDirectory()
+            val junkFiles = CleanerEngine.findJunkFiles(root)
+            runOnUiThread {
+                if (junkFiles.isEmpty()) {
+                    val folders = CleanerEngine.cleanEmptyFolders(root)
+                    tvStatus.text = "No junk files found! Removed $folders empty folders."
+                    updateStorageInfo()
+                } else {
+                    tvStatus.text = "Found ${junkFiles.size} junk files! Review before deleting."
+                    showFilesDialog("Review Junk Files Before Delete", junkFiles, cleanEmptyAfter = true)
+                }
+            }
         }.start()
     }
 
@@ -68,7 +78,7 @@ class MainActivity : AppCompatActivity() {
             val riskyFiles = SecurityScanner.findRiskyFiles(Environment.getExternalStorageDirectory())
             runOnUiThread {
                 if (riskyFiles.isEmpty()) tvStatus.text = "Device Safe! No unknown APK or risky files found."
-                else { tvStatus.text = "Alert: Found ${riskyFiles.size} unknown APK / installer files!"; showFilesDialog("Security Scan: Risky & APK Files", riskyFiles) }
+                else { tvStatus.text = "Alert: Found ${riskyFiles.size} unknown APK / installer files!"; showFilesDialog("Review Risky & APK Files", riskyFiles) }
             }
         }.start()
     }
@@ -79,7 +89,7 @@ class MainActivity : AppCompatActivity() {
             val largeFiles = CleanerEngine.findLargeFiles(Environment.getExternalStorageDirectory())
             runOnUiThread {
                 if (largeFiles.isEmpty()) tvStatus.text = "No files larger than 50 MB found!"
-                else { tvStatus.text = "Found ${largeFiles.size} large files!"; showFilesDialog("Large Files (>50 MB)", largeFiles) }
+                else { tvStatus.text = "Found ${largeFiles.size} large files! Review list."; showFilesDialog("Review Large Files (>50 MB)", largeFiles) }
             }
         }.start()
     }
@@ -90,20 +100,29 @@ class MainActivity : AppCompatActivity() {
             val dupFiles = CleanerEngine.findDuplicateFiles(Environment.getExternalStorageDirectory())
             runOnUiThread {
                 if (dupFiles.isEmpty()) tvStatus.text = "No duplicate files found!"
-                else { tvStatus.text = "Found ${dupFiles.size} duplicate copies (Originals are safe)!"; showFilesDialog("Duplicate Copies (Originals Safe)", dupFiles) }
+                else { tvStatus.text = "Found ${dupFiles.size} duplicate copies (Originals safe)!"; showFilesDialog("Review Duplicate Copies", dupFiles) }
             }
         }.start()
     }
 
-    private fun showFilesDialog(title: String, files: List<File>) {
-        val items = files.map { String.format(Locale.US, "%s (%.2f MB)", it.name, it.length() / (1024.0 * 1024.0)) }.toTypedArray()
+    private fun showFilesDialog(title: String, files: List<File>, cleanEmptyAfter: Boolean = false) {
+        val rootPath = Environment.getExternalStorageDirectory().absolutePath
+        val items = files.map { file ->
+            val shortPath = file.parent?.replace(rootPath, "")?.ifEmpty { "/Root" } ?: ""
+            val sizeText = if (file.length() >= 1024 * 1024) String.format(Locale.US, "%.2f MB", file.length() / (1024.0 * 1024.0))
+                           else String.format(Locale.US, "%.1f KB", file.length() / 1024.0)
+            "${file.name} ($sizeText)\nFolder: $shortPath"
+        }.toTypedArray()
+
         val selected = BooleanArray(files.size) { true }
         AlertDialog.Builder(this).setTitle(title)
             .setMultiChoiceItems(items, selected) { _, which, isChecked -> selected[which] = isChecked }
             .setPositiveButton("Delete Selected") { _, _ ->
                 var count = 0; var freed = 0L
                 for (i in files.indices) if (selected[i]) { val s = files[i].length(); if (files[i].delete()) { count++; freed += s } }
-                tvStatus.text = String.format(Locale.US, "Deleted %d Files (%.2f MB Freed)", count, freed / (1024.0 * 1024.0))
+                val folders = if (cleanEmptyAfter) CleanerEngine.cleanEmptyFolders(Environment.getExternalStorageDirectory()) else 0
+                val freedStr = if (freed >= 1024 * 1024) String.format(Locale.US, "%.2f MB", freed / (1024.0 * 1024.0)) else "${freed / 1024} KB"
+                tvStatus.text = "Deleted $count Files & $folders Empty Folders ($freedStr Freed)"
                 updateStorageInfo()
             }.setNegativeButton("Cancel", null).show()
     }
