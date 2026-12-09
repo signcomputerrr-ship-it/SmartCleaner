@@ -4,7 +4,6 @@ import androidx.appcompat.app.AppCompatActivity; import androidx.core.app.Activi
 import java.io.File; import java.util.Locale; import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
-    // Future Monetization Switches (Jab traffic aa jaye to inhein true kar dein)
     private val SHOW_ADS = false
     private val LOCK_PRO_FEATURES = false
 
@@ -14,13 +13,12 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         tvStatus = findViewById(R.id.tvStatus); tvStoragePercent = findViewById(R.id.tvStoragePercent); tvStorageDetails = findViewById(R.id.tvStorageDetails); progressStorage = findViewById(R.id.progressStorage)
-        
-        val adContainer = findViewById<FrameLayout>(R.id.adContainer)
-        adContainer.visibility = if (SHOW_ADS) View.VISIBLE else View.GONE
-
+        findViewById<FrameLayout>(R.id.adContainer).visibility = if (SHOW_ADS) View.VISIBLE else View.GONE
         updateStorageInfo()
+
         findViewById<Button>(R.id.btnPro).setOnClickListener { showProDialog() }
         findViewById<Button>(R.id.btnScanClean).setOnClickListener { if (hasStoragePermission()) runCleanTask() else requestStoragePermission() }
+        findViewById<Button>(R.id.btnSecurityScan).setOnClickListener { if (hasStoragePermission()) runSecurityScanTask() else requestStoragePermission() }
         findViewById<Button>(R.id.btnLargeFiles).setOnClickListener { if (hasStoragePermission()) scanLargeFilesTask() else requestStoragePermission() }
         findViewById<Button>(R.id.btnDuplicateFiles).setOnClickListener {
             if (LOCK_PRO_FEATURES) showProDialog() else if (hasStoragePermission()) scanDuplicatesTask() else requestStoragePermission()
@@ -61,6 +59,17 @@ class MainActivity : AppCompatActivity() {
         Thread {
             val res = CleanerEngine.cleanDirectory(Environment.getExternalStorageDirectory())
             runOnUiThread { tvStatus.text = "Safai Mukammal!\nDeleted Files: ${res.filesDeleted} | Empty Folders: ${res.foldersDeleted}\nSpace Freed: ${res.bytesFreed / 1024} KB"; updateStorageInfo() }
+        }.start()
+    }
+
+    private fun runSecurityScanTask() {
+        tvStatus.text = "Security scan jaari hai (Unknown APKs & Risky Files)..."
+        Thread {
+            val riskyFiles = SecurityScanner.findRiskyFiles(Environment.getExternalStorageDirectory())
+            runOnUiThread {
+                if (riskyFiles.isEmpty()) tvStatus.text = "Device Safe! Koi bhi unknown APK ya khatarnak file nahi mili."
+                else { tvStatus.text = "Alert: ${riskyFiles.size} unknown APK / installer files mil gayin!"; showFilesDialog("Security Scan: Risky & APK Files", riskyFiles) }
+            }
         }.start()
     }
 
