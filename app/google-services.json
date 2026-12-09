@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "583825709420",
+    "project_id": "smartcleaner-abc5b",
+    "storage_bucket": "smartcleaner-abc5b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:583825709420:android:2ed9532608178a5ad53b49",
+        "android_client_info": {
+          "package_name": "com.ali.smartcleaner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCge65ht0GFUk9X7tYLgTVg61KdhOlBIkc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
