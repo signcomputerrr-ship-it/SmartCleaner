@@ -1,4 +1,4 @@
-name: Build Android APK & Release AAB
+name: Build Signed Release APK
 on:
   push:
     branches: [ main ]
@@ -16,19 +16,14 @@ jobs:
           gradle-version: '8.5'
       - name: Generate Release Keystore
         run: keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias smartcleaner -storepass SmartCleaner2026 -keypass SmartCleaner2026 -dname "CN=Ali, OU=Dev, O=SmartCleaner, L=Karachi, S=Sindh, C=PK"
-      - name: Build Debug APK
-        run: gradle assembleDebug
-      - name: Build Signed Release AAB
+      - name: Build & Sign Release APK
         run: |
-          gradle bundleRelease
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release.jks -storepass SmartCleaner2026 app/build/outputs/bundle/release/app-release.aab smartcleaner
-      - name: Upload Debug APK
+          gradle assembleRelease
+          $BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          $BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks release.jks --ks-pass pass:SmartCleaner2026 --key-pass pass:SmartCleaner2026 --out SmartCleaner-Release.apk app-aligned.apk
+      - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: SmartCleaner-Debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Upload Play Store Bundle (AAB)
-        uses: actions/upload-artifact@v4
-        with:
-          name: SmartCleaner-PlayStore-AAB
-          path: app/build/outputs/bundle/release/app-release.aab
+          name: SmartCleaner-Signed-Release-APK
+          path: SmartCleaner-Release.apk
