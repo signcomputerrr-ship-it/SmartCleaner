@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://android.com" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="24dp" android:background="#F5F7FA">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Smart Cleaner" android:textSize="28sp" android:textStyle="bold" android:textColor="#1A237E" android:layout_marginBottom="8dp" />
+    <TextView android:id="@+id/tvStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Scan karne ke liye neeche button dabayein" android:textSize="16sp" android:textColor="#455A64" android:gravity="center" android:layout_marginBottom="32dp" />
+    <Button android:id="@+id/btnScanClean" android:layout_width="match_parent" android:layout_height="60dp" android:text="Scan & Clean Junk" android:textSize="18sp" android:backgroundTint="#1E88E5" android:textColor="#FFFFFF" />
+    <Button android:id="@+id/btnAutoClean" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="16dp" android:text="Enable Daily Auto-Clean" android:textSize="15sp" android:backgroundTint="#43A047" android:textColor="#FFFFFF" />
+</LinearLayout>
