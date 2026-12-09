@@ -1,114 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#F0F4F8"
-    android:fillViewport="true">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Smart Cleaner"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:textColor="#0D47A1"
-            android:layout_marginBottom="4dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Phone Storage &amp; Junk Optimizer"
-            android:textSize="14sp"
-            android:textColor="#607D8B"
-            android:layout_marginBottom="20dp" />
-
-        <!-- Live Storage Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="#FFFFFF"
-            android:padding="20dp"
-            android:elevation="4dp"
-            android:layout_marginBottom="20dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="DEVICE STORAGE"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:textColor="#1976D2"
-                android:layout_marginBottom="8dp" />
-
-            <TextView
-                android:id="@+id/tvStoragePercent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="0% Used"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="#263238" />
-
-            <ProgressBar
-                android:id="@+id/progressStorage"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="14dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="12dp"
-                android:max="100"
-                android:progress="0"
-                android:progressTint="#1E88E5" />
-
-            <TextView
-                android:id="@+id/tvStorageDetails"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Calculating storage..."
-                android:textSize="14sp"
-                android:textColor="#546E7A" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#F0F4F8" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Smart Cleaner" android:textSize="26sp" android:textStyle="bold" android:textColor="#0D47A1" android:layout_marginBottom="4dp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Phone Storage &amp; Junk Optimizer" android:textSize="14sp" android:textColor="#607D8B" android:layout_marginBottom="20dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="#FFFFFF" android:padding="20dp" android:elevation="4dp" android:layout_marginBottom="20dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DEVICE STORAGE" android:textSize="12sp" android:textStyle="bold" android:textColor="#1976D2" android:layout_marginBottom="8dp" />
+            <TextView android:id="@+id/tvStoragePercent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0% Used" android:textSize="28sp" android:textStyle="bold" android:textColor="#263238" />
+            <ProgressBar android:id="@+id/progressStorage" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="14dp" android:layout_marginTop="12dp" android:layout_marginBottom="12dp" android:max="100" android:progress="0" android:progressTint="#1E88E5" />
+            <TextView android:id="@+id/tvStorageDetails" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Calculating storage..." android:textSize="14sp" android:textColor="#546E7A" />
         </LinearLayout>
-
-        <!-- Status Box -->
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Ready to scan junk files and empty folders"
-            android:textSize="15sp"
-            android:textColor="#37474F"
-            android:background="#E3F2FD"
-            android:padding="16dp"
-            android:gravity="center"
-            android:layout_marginBottom="20dp" />
-
-        <!-- Action Buttons -->
-        <Button
-            android:id="@+id/btnScanClean"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="Scan &amp; Clean Junk"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:backgroundTint="#1976D2"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/btnAutoClean"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="12dp"
-            android:text="Enable Daily Auto-Clean"
-            android:textSize="15sp"
-            android:backgroundTint="#2E7D32"
-            android:textColor="#FFFFFF" />
-
+        <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ready to scan junk files and large media" android:textSize="15sp" android:textColor="#37474F" android:background="#E3F2FD" android:padding="16dp" android:gravity="center" android:layout_marginBottom="20dp" />
+        <Button android:id="@+id/btnScanClean" android:layout_width="match_parent" android:layout_height="60dp" android:text="Scan &amp; Clean Junk" android:textSize="17sp" android:textStyle="bold" android:backgroundTint="#1976D2" android:textColor="#FFFFFF" />
+        <Button android:id="@+id/btnLargeFiles" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="12dp" android:text="Find Large Files (&gt;50 MB)" android:textSize="16sp" android:textStyle="bold" android:backgroundTint="#EF6C00" android:textColor="#FFFFFF" />
+        <Button android:id="@+id/btnAutoClean" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="12dp" android:text="Enable Daily Auto-Clean" android:textSize="15sp" android:backgroundTint="#2E7D32" android:textColor="#FFFFFF" />
     </LinearLayout>
 </ScrollView>
