@@ -13,6 +13,7 @@ class MainActivity : AppCompatActivity() {
         updateStorageInfo()
         findViewById<Button>(R.id.btnScanClean).setOnClickListener { if (hasStoragePermission()) runCleanTask() else requestStoragePermission() }
         findViewById<Button>(R.id.btnLargeFiles).setOnClickListener { if (hasStoragePermission()) scanLargeFilesTask() else requestStoragePermission() }
+        findViewById<Button>(R.id.btnDuplicateFiles).setOnClickListener { if (hasStoragePermission()) scanDuplicatesTask() else requestStoragePermission() }
         findViewById<Button>(R.id.btnAutoClean).setOnClickListener {
             val req = PeriodicWorkRequestBuilder<CleanWorker>(24, TimeUnit.HOURS).build()
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("DailyAutoClean", ExistingPeriodicWorkPolicy.KEEP, req)
@@ -26,8 +27,8 @@ class MainActivity : AppCompatActivity() {
         val stat = StatFs(Environment.getDataDirectory().path)
         val total = stat.blockCountLong * stat.blockSizeLong; val free = stat.availableBlocksLong * stat.blockSizeLong; val used = total - free
         val div = 1024.0 * 1024.0 * 1024.0
-        tvStoragePercent.text = "${((used.toDouble() / total.toDouble()) * 100).toInt()}% Used"
-        progressStorage.progress = ((used.toDouble() / total.toDouble()) * 100).toInt()
+        val pct = ((used.toDouble() / total.toDouble()) * 100).toInt()
+        tvStoragePercent.text = "$pct% Used"; progressStorage.progress = pct
         tvStorageDetails.text = String.format(Locale.US, "Used: %.2f GB  |  Free: %.2f GB  |  Total: %.2f GB", used / div, free / div, total / div)
     }
 
@@ -51,20 +52,31 @@ class MainActivity : AppCompatActivity() {
             val largeFiles = CleanerEngine.findLargeFiles(Environment.getExternalStorageDirectory())
             runOnUiThread {
                 if (largeFiles.isEmpty()) tvStatus.text = "Koi bhi 50 MB se badi file nahi mili!"
-                else { tvStatus.text = "${largeFiles.size} badi files mil gayin!"; showLargeFilesDialog(largeFiles) }
+                else { tvStatus.text = "${largeFiles.size} badi files mil gayin!"; showFilesDialog("Large Files (>50 MB)", largeFiles) }
             }
         }.start()
     }
 
-    private fun showLargeFilesDialog(files: List<File>) {
-        val items = files.map { String.format(Locale.US, "%s (%.1f MB)", it.name, it.length() / (1024.0 * 1024.0)) }.toTypedArray()
-        val selected = BooleanArray(files.size)
-        AlertDialog.Builder(this).setTitle("Large Files (>50 MB) - Delete karne ke liye chunein")
+    private fun scanDuplicatesTask() {
+        tvStatus.text = "Duplicate photos aur files dhoondi ja rahi hain..."
+        Thread {
+            val dupFiles = CleanerEngine.findDuplicateFiles(Environment.getExternalStorageDirectory())
+            runOnUiThread {
+                if (dupFiles.isEmpty()) tvStatus.text = "Koi bhi duplicate file nahi mili!"
+                else { tvStatus.text = "${dupFiles.size} duplicate copies mil gayin (Original mehfooz hain)!"; showFilesDialog("Duplicate Copies (Original Safe)", dupFiles) }
+            }
+        }.start()
+    }
+
+    private fun showFilesDialog(title: String, files: List<File>) {
+        val items = files.map { String.format(Locale.US, "%s (%.2f MB)", it.name, it.length() / (1024.0 * 1024.0)) }.toTypedArray()
+        val selected = BooleanArray(files.size) { true }
+        AlertDialog.Builder(this).setTitle(title)
             .setMultiChoiceItems(items, selected) { _, which, isChecked -> selected[which] = isChecked }
             .setPositiveButton("Delete Selected") { _, _ ->
                 var count = 0; var freed = 0L
                 for (i in files.indices) if (selected[i]) { val s = files[i].length(); if (files[i].delete()) { count++; freed += s } }
-                tvStatus.text = String.format(Locale.US, "Deleted %d Large Files (%.1f MB Freed)", count, freed / (1024.0 * 1024.0))
+                tvStatus.text = String.format(Locale.US, "Deleted %d Files (%.2f MB Freed)", count, freed / (1024.0 * 1024.0))
                 updateStorageInfo()
             }.setNegativeButton("Cancel", null).show()
     }
