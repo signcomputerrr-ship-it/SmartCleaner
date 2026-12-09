@@ -1,7 +1,9 @@
-name: Build Signed Release APK
+name: Build & Publish APK Link
 on:
   push:
     branches: [ main ]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,8 +24,10 @@ jobs:
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
           $BUILD_TOOLS/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
           $BUILD_TOOLS/apksigner sign --ks release.jks --ks-pass pass:SmartCleaner2026 --key-pass pass:SmartCleaner2026 --out SmartCleaner-Release.apk app-aligned.apk
-      - name: Upload Signed Release APK
-        uses: actions/upload-artifact@v4
+      - name: Publish Direct Download Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: SmartCleaner-Signed-Release-APK
-          path: SmartCleaner-Release.apk
+          tag_name: v1.0
+          name: Smart Cleaner v1.0 (Official APK)
+          body: "Download Smart Cleaner Android App (Free & Lightweight)"
+          files: SmartCleaner-Release.apk
