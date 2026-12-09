@@ -27,7 +27,7 @@ class MainActivity : AppCompatActivity() {
             if (LOCK_PRO_FEATURES) { showProDialog(); return@setOnClickListener }
             val req = PeriodicWorkRequestBuilder<CleanWorker>(24, TimeUnit.HOURS).build()
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("DailyAutoClean", ExistingPeriodicWorkPolicy.KEEP, req)
-            Toast.makeText(this, "Daily Auto-Clean ON ho gaya hai!", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Daily Auto-Clean enabled!", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -35,8 +35,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun showProDialog() {
         AlertDialog.Builder(this).setTitle("Smart Cleaner PRO ?")
-            .setMessage("Abhi launch offer ke tehat tamaam Pro features bilkul MUFT hain!\n\nPro Features:\n• Auto-Clean Scheduler\n• Smart Duplicate Photo & File Cleaner\n• 100% Ad-Free Experience")
-            .setPositiveButton("Shukriya!", null).show()
+            .setMessage("All Pro features are currently 100% FREE under our Launch Offer!\n\nPro Features Include:\n• Daily Auto-Clean Scheduler\n• Smart Duplicate Photo & File Cleaner\n• 100% Ad-Free Experience")
+            .setPositiveButton("Got it!", null).show()
     }
 
     private fun updateStorageInfo() {
@@ -55,42 +55,42 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun runCleanTask() {
-        tvStatus.text = "Scanning aur safai ho rahi hai..."
+        tvStatus.text = "Scanning and cleaning junk files..."
         Thread {
             val res = CleanerEngine.cleanDirectory(Environment.getExternalStorageDirectory())
-            runOnUiThread { tvStatus.text = "Safai Mukammal!\nDeleted Files: ${res.filesDeleted} | Empty Folders: ${res.foldersDeleted}\nSpace Freed: ${res.bytesFreed / 1024} KB"; updateStorageInfo() }
+            runOnUiThread { tvStatus.text = "Cleanup Complete!\nDeleted Files: ${res.filesDeleted} | Empty Folders: ${res.foldersDeleted}\nSpace Freed: ${res.bytesFreed / 1024} KB"; updateStorageInfo() }
         }.start()
     }
 
     private fun runSecurityScanTask() {
-        tvStatus.text = "Security scan jaari hai (Unknown APKs & Risky Files)..."
+        tvStatus.text = "Scanning for unknown APKs and risky files..."
         Thread {
             val riskyFiles = SecurityScanner.findRiskyFiles(Environment.getExternalStorageDirectory())
             runOnUiThread {
-                if (riskyFiles.isEmpty()) tvStatus.text = "Device Safe! Koi bhi unknown APK ya khatarnak file nahi mili."
-                else { tvStatus.text = "Alert: ${riskyFiles.size} unknown APK / installer files mil gayin!"; showFilesDialog("Security Scan: Risky & APK Files", riskyFiles) }
+                if (riskyFiles.isEmpty()) tvStatus.text = "Device Safe! No unknown APK or risky files found."
+                else { tvStatus.text = "Alert: Found ${riskyFiles.size} unknown APK / installer files!"; showFilesDialog("Security Scan: Risky & APK Files", riskyFiles) }
             }
         }.start()
     }
 
     private fun scanLargeFilesTask() {
-        tvStatus.text = "50 MB se badi files dhoondi ja rahi hain..."
+        tvStatus.text = "Searching for files larger than 50 MB..."
         Thread {
             val largeFiles = CleanerEngine.findLargeFiles(Environment.getExternalStorageDirectory())
             runOnUiThread {
-                if (largeFiles.isEmpty()) tvStatus.text = "Koi bhi 50 MB se badi file nahi mili!"
-                else { tvStatus.text = "${largeFiles.size} badi files mil gayin!"; showFilesDialog("Large Files (>50 MB)", largeFiles) }
+                if (largeFiles.isEmpty()) tvStatus.text = "No files larger than 50 MB found!"
+                else { tvStatus.text = "Found ${largeFiles.size} large files!"; showFilesDialog("Large Files (>50 MB)", largeFiles) }
             }
         }.start()
     }
 
     private fun scanDuplicatesTask() {
-        tvStatus.text = "Duplicate photos aur files dhoondi ja rahi hain..."
+        tvStatus.text = "Scanning for duplicate photos and files..."
         Thread {
             val dupFiles = CleanerEngine.findDuplicateFiles(Environment.getExternalStorageDirectory())
             runOnUiThread {
-                if (dupFiles.isEmpty()) tvStatus.text = "Koi bhi duplicate file nahi mili!"
-                else { tvStatus.text = "${dupFiles.size} duplicate copies mil gayin (Original mehfooz hain)!"; showFilesDialog("Duplicate Copies (Original Safe)", dupFiles) }
+                if (dupFiles.isEmpty()) tvStatus.text = "No duplicate files found!"
+                else { tvStatus.text = "Found ${dupFiles.size} duplicate copies (Originals are safe)!"; showFilesDialog("Duplicate Copies (Originals Safe)", dupFiles) }
             }
         }.start()
     }
