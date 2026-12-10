@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
             val root = Environment.getExternalStorageDirectory(); val junkFiles = CleanerEngine.findJunkFiles(root)
             runOnUiThread {
                 if (junkFiles.isEmpty()) { val f = CleanerEngine.cleanEmptyFolders(root); tvStatus.text = "No junk files found! Removed $f empty folders."; updateStorageInfo() }
-                else { tvStatus.text = "Found ${junkFiles.size} junk files! Tap View to preview."; showFilesDialog("Review Junk Files", junkFiles, true) }
+                else { tvStatus.text = "Found ${junkFiles.size} junk files! Select items to delete."; showFilesDialog("Review Junk Files", junkFiles, true) }
             }
         }.start()
     }
@@ -76,7 +76,7 @@ class MainActivity : AppCompatActivity() {
             val large = CleanerEngine.findLargeFiles(Environment.getExternalStorageDirectory())
             runOnUiThread {
                 if (large.isEmpty()) tvStatus.text = "No files larger than 50 MB found!"
-                else { tvStatus.text = "Found ${large.size} large files! Tap View to preview."; showFilesDialog("Large Files (>50 MB)", large) }
+                else { tvStatus.text = "Found ${large.size} large files! Select items to delete."; showFilesDialog("Large Files (>50 MB)", large) }
             }
         }.start()
     }
@@ -102,16 +102,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun showFilesDialog(title: String, files: List<File>, cleanEmptyAfter: Boolean = false) {
         val rootPath = Environment.getExternalStorageDirectory().absolutePath
-        val selected = BooleanArray(files.size) { true }
-        val listView = ListView(this)
+        val selected = BooleanArray(files.size) { false }
+        val listView = ListView(this).apply { setBackgroundColor(Color.WHITE) }
         listView.adapter = object : ArrayAdapter<File>(this, 0, files) {
             override fun getView(pos: Int, convertView: View?, parent: ViewGroup): View {
                 val f = files[pos]
-                val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(20, 16, 20, 16) }
+                val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(20, 18, 20, 18); setBackgroundColor(Color.WHITE) }
                 val cb = CheckBox(context).apply { isChecked = selected[pos]; setOnCheckedChangeListener { _, chk -> selected[pos] = chk } }
                 val path = f.parent?.replace(rootPath, "")?.ifEmpty { "/Root" } ?: ""
                 val sz = if (f.length() >= 1048576) String.format(Locale.US, "%.2f MB", f.length() / 1048576.0) else String.format(Locale.US, "%.1f KB", f.length() / 1024.0)
-                val tv = TextView(context).apply { text = "${f.name} ($sz)\nFolder: $path"; textSize = 13f; setTextColor(Color.parseColor("#263238")); layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(10, 0, 10, 0) } }
+                val tv = TextView(context).apply { text = "${f.name} ($sz)\nFolder: $path"; textSize = 13f; setTextColor(Color.BLACK); layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(10, 0, 10, 0) } }
                 val btn = Button(context).apply { text = "View"; textSize = 12f; setBackgroundColor(Color.parseColor("#1976D2")); setTextColor(Color.WHITE); setOnClickListener { previewFile(f) } }
                 row.addView(cb); row.addView(tv); row.addView(btn); return row
             }
